@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+.navbar { background: #333; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+.navbar a { color: white; margin-left: 15px; text-decoration: none; cursor: pointer; }
+.profile-card { display: none; position: fixed; top: 90px; right: 30px; width: 360px; min-height: 350px; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); padding: 25px; z-index: 1000; }
+.profile-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; display: block; margin: 0 auto 15px; }
+.profile-card h3 { text-align: center; margin-bottom: 20px; }
+.profile-info p { font-size: 15px; margin: 8px 0; }
+.btn { width: 100%; margin-top: 20px; padding: 10px; background: #007bff; color: white; border-radius: 6px; border: none; cursor: pointer; }
+.btn:hover { background: #0056b3; }
+.container { padding: 20px; }
+.label { padding: 4px 8px; border-radius: 5px; color: white; font-size: 12px; }
+.todo { background: red; } .inprocess { background: orange; } .done { background: green; }
+table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+th, td { padding: 10px; border-bottom: 1px solid #ddd; }
+th { background: #555; color: white; }
+.pagination { margin-top: 20px; text-align:center; }
+.pagination a { padding: 8px 12px; margin: 0 4px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+.pagination a.disabled { background: #ccc; pointer-events: none; }
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+    <div>Task Management System</div>
+    <div>
+        Hi, {{ request.user.username }}
+        <a onclick="toggleProfile()">Profile</a>
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+</div>
+
+<div class="profile-card" id="profileCard">
+    <img src="{% static 'images/profile.png' %}" class="profile-img">
+    <h3>User Profile</h3>
+    <div class="profile-info">
+        <p><strong>Username:</strong> {{ request.user.username }}</p>
+        <p><strong>Email:</strong> {{ request.user.email }}</p>
+        <p><strong>Joined:</strong> {{ request.user.date_joined }}</p>
+    </div>
+    <button class="btn" onclick="toggleProfile()">Close</button>
+</div>
+
+<div class="container">
+<h2>My Tasks</h2>
+
+<p>
+    <span class="label todo">To-Do: {{ todo_count }}</span>
+    <span class="label inprocess">In-Process: {{ inprocess_count }}</span>
+    <span class="label done">Done: {{ done_count }}</span>
+</p>
+
+{% if request.user.is_superuser %}
+<a href="{% url 'add_task' %}" class="btn" style="width:auto;">+ Add Task</a>
+{% endif %}
+
+<table>
+<tr>
+    <th>Task</th>
+    <th>Status</th>
+    <th>Priority</th>
+    <th>Due</th>
+    <th>Assigned To</th>
+    <th>Action</th>
+</tr>
+
+{% for task in tasks %}
+<tr>
+    <td>{{ task.title }}</td>
+    <td>
+        {% if task.status == 'To-Do' %}
+            <span class="label todo">To-Do</span>
+        {% elif task.status == 'In-Process' %}
+            <span class="label inprocess">In-Process</span>
+        {% else %}
+            <span class="label done">Done</span>
+        {% endif %}
+    </td>
+    <td>{{ task.priority }}</td>
+    <td>{{ task.due_date }}</td>
+    <td>{{ task.assigned_to.username }}</td>
+    <td>
+        {% if request.user.is_superuser %}
+            <a href="{% url 'edit_task' task.id %}">Edit</a> |
+            <a href="{% url 'delete_task' task.id %}" onclick="return confirm('Delete?')">Delete</a>
+        {% else %}
+            <span style="color:gray;">No permission</span>
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="6" style="text-align:center;">No tasks</td>
+</tr>
+{% endfor %}
+</table>
+
+<div class="pagination">
+    {% if tasks.has_previous %}
+        <a href="?page={{ tasks.previous_page_number }}">Previous</a>
+    {% else %}
+        <a class="disabled">Previous</a>
+    {% endif %}
+
+    Page {{ tasks.number }} of {{ tasks.paginator.num_pages }}
+
+    {% if tasks.has_next %}
+        <a href="?page={{ tasks.next_page_number }}">Next</a>
+    {% else %}
+        <a class="disabled">Next</a>
+    {% endif %}
+</div>
+
+</div>
+
+<script>
+function toggleProfile() {
+    const card = document.getElementById("profileCard");
+    card.style.display = card.style.display === "block" ? "none" : "block";
+}
+</script>
+
+</body>
+</html>

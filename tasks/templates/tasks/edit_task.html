@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Task</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { background: white; padding: 20px 30px; max-width: 500px; margin: 40px auto; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; text-align: center; }
+        label { font-weight: bold; }
+        input[type="text"], input[type="date"], textarea, select { width: 100%; padding: 8px 10px; margin: 5px 0 15px 0; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        textarea { resize: vertical; }
+        .btn { background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; width: 100%; font-size: 16px; }
+        .btn:hover { background: #218838; }
+        .links { text-align: center; margin-bottom: 20px; }
+        .links a { margin: 0 10px; text-decoration: none; color: #007bff; }
+        .links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Edit Task</h2>
+    <div class="links">
+        <a href="{% url 'dashboard' %}">Back to Dashboard</a> | 
+        <a href="{% url 'logout' %}">Logout</a>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        <label>Title:</label>
+        <input type="text" name="title" value="{{ task.title }}" required>
+
+        <label>Description:</label>
+        <textarea name="description" required>{{ task.description }}</textarea>
+
+        <label>Status:</label>
+        <select name="status" required>
+            <option value="To-Do" {% if task.status == 'To-Do' %}selected{% endif %}>To-Do</option>
+            <option value="In-Process" {% if task.status == 'In-Process' %}selected{% endif %}>In-Process</option>
+            <option value="Done" {% if task.status == 'Done' %}selected{% endif %}>Done</option>
+        </select>
+
+        <label>Priority:</label>
+        <select name="priority" required>
+            <option value="High" {% if task.priority == 'High' %}selected{% endif %}>High</option>
+            <option value="Medium" {% if task.priority == 'Medium' %}selected{% endif %}>Medium</option>
+            <option value="Low" {% if task.priority == 'Low' %}selected{% endif %}>Low</option>
+        </select>
+
+        {% if request.user.is_superuser %}
+        <label>Assign To:</label>
+        <select name="assigned_to" required>
+            {% for user in users %}
+            <option value="{{ user.id }}" {% if task.assigned_to.id == user.id %}selected{% endif %}>{{ user.username }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+
+        <label>Due Date:</label>
+        <input type="date" name="due_date" value="{{ task.due_date }}" required>
+
+        <button type="submit" class="btn">Update Task</button>
+    </form>
+</div>
+</body>
+</html>

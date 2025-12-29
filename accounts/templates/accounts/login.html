@@ -1,0 +1,101 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Arial', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: url("{% static 'images/bg.png' %}") no-repeat center center fixed;
+            background-size: cover;
+        }
+        .login-container {
+            background: rgba(0, 0, 50, 0.6);
+            padding: 40px;
+            border-radius: 10px;
+            width: 350px;
+            color: white;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-bottom: 2px solid white;
+            background: transparent;
+            color: white;
+            font-size: 16px;
+        }
+        input::placeholder {
+            color: #ccc;
+        }
+        .options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .options input[type="checkbox"] {
+            margin-right: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 5px;
+            background: #007bff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background: #0056b3; }
+        p {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        a { color: #ffd700; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        ul { color: red; list-style: none; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h2>Login Form</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {% if messages %}
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            <input type="text" name="username" placeholder="Enter your email" required>
+            <input type="password" name="password" placeholder="Enter your password" required>
+            <div class="options">
+                <label><input type="checkbox" name="remember"> Remember me</label>
+                <a href="{% url 'forgot_password' %}">Forgot Password?</a>
+
+            </div>
+            <button type="submit">Log In</button>
+            <p>Don't have an account? <a href="{% url 'register' %}">Register</a></p>
+        </form>
+    </div>
+</body>
+</html>
